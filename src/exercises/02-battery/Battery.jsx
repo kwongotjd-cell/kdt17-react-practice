@@ -1,15 +1,15 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import "./Battery.css";
 
 function Battery() {
   const [battery, setBattery] = useState(40);
   const [record, setRecord] = useState(null);
-  const [isPowerOn, setIsPowerOn] = useState(false);
+  const [power, setPower] = useState(false);
 
   const batteryRef = useRef(40);
   const chargeCount = useRef(0);
   const lastCharge = useRef(null);
-  const history = useRef([]);
+  const records = useRef([]);
   const timerRef = useRef(null);
 
   function handleCharge() {
@@ -22,7 +22,7 @@ function Battery() {
     lastCharge.current = before;
     chargeCount.current += 1;
 
-    history.current.push(`충전 ${before}%에서 ${after}%로 증가`);
+    records.current.push(`충전 ${before}%에서 ${after}%로 증가`);
 
     batteryRef.current = after;
     setBattery(after);
@@ -36,7 +36,7 @@ function Battery() {
 
     const after = before - 10;
 
-    history.current.push(`${type} ${before}%에서 ${after}%로 감소`);
+    records.current.push(`${type} ${before}%에서 ${after}%로 감소`);
 
     batteryRef.current = after;
     setBattery(after);
@@ -51,14 +51,14 @@ function Battery() {
     setRecord({
       count: chargeCount.current,
       lastCharge: lastCharge.current,
-      history: [...history.current],
+      records: [...records.current],
     });
   }
 
   function stopPower() {
     clearInterval(timerRef.current);
     timerRef.current = null;
-    setIsPowerOn(false);
+    setPower(false);
   }
 
   function handlePower() {
@@ -69,7 +69,7 @@ function Battery() {
 
     if (batteryRef.current === 0) return;
 
-    setIsPowerOn(true);
+    setPower(true);
 
     timerRef.current = setInterval(() => {
       handleUse("자동 방전");
@@ -84,17 +84,10 @@ function Battery() {
 
     chargeCount.current = 0;
     lastCharge.current = null;
-    history.current = [];
+    records.current = [];
 
     setRecord(null);
   }
-
-  useEffect(() => {
-    return () => {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    };
-  }, []);
 
   let color = "";
   let message = "";
@@ -223,11 +216,11 @@ function Battery() {
         <button
           type="button"
           className="power"
-          aria-pressed={isPowerOn}
+          aria-pressed={power}
           onClick={handlePower}
           disabled={battery === 0}
         >
-          {isPowerOn ? "전원 끄기" : "전원 켜기"}
+          {power ? "전원 끄기" : "전원 켜기"}
         </button>
 
         {/* 추가 미션 1, 2. 충전 기록 확인 */}
@@ -242,7 +235,7 @@ function Battery() {
             </p>
 
             <ol>
-              {record.history.map((item, index) => (
+              {record.records.map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
             </ol>
