@@ -7,12 +7,12 @@ function Battery() {
   const [power, setPower] = useState(false);
 
   const batteryRef = useRef(40);
-  const chargeCount = useRef(0);
+  const count = useRef(0);
   const lastCharge = useRef(null);
   const records = useRef([]);
   const timerRef = useRef(null);
 
-  function handleCharge() {
+  function charge() {
     const before = batteryRef.current;
 
     if (before >= 100) return;
@@ -20,7 +20,7 @@ function Battery() {
     const after = before + 10;
 
     lastCharge.current = before;
-    chargeCount.current += 1;
+    count.current += 1;
 
     records.current.push(`충전 ${before}%에서 ${after}%로 증가`);
 
@@ -29,7 +29,7 @@ function Battery() {
     setRecord(null);
   }
 
-  function handleUse(type = "사용") {
+  function use(type = "사용") {
     const before = batteryRef.current;
 
     if (before <= 0) return;
@@ -43,27 +43,27 @@ function Battery() {
     setRecord(null);
 
     if (after === 0) {
-      stopPower();
+      powerOff();
     }
   }
 
-  function handleHistory() {
+  function showRecords() {
     setRecord({
-      count: chargeCount.current,
+      count: count.current,
       lastCharge: lastCharge.current,
       records: [...records.current],
     });
   }
 
-  function stopPower() {
+  function powerOff() {
     clearInterval(timerRef.current);
     timerRef.current = null;
     setPower(false);
   }
 
-  function handlePower() {
+  function togglePower() {
     if (timerRef.current !== null) {
-      stopPower();
+      powerOff();
       return;
     }
 
@@ -72,17 +72,17 @@ function Battery() {
     setPower(true);
 
     timerRef.current = setInterval(() => {
-      handleUse("자동 방전");
+      use("자동 방전");
     }, 10000);
   }
 
-  function handleReset() {
-    stopPower();
+  function reset() {
+    powerOff();
 
     batteryRef.current = 40;
     setBattery(40);
 
-    chargeCount.current = 0;
+    count.current = 0;
     lastCharge.current = null;
     records.current = [];
 
@@ -152,7 +152,7 @@ function Battery() {
           <button
             type="button"
             className="btn-use"
-            onClick={() => handleUse()}
+            onClick={() => use()}
             disabled={battery === 0}
           >
             <svg
@@ -171,7 +171,7 @@ function Battery() {
           <button
             type="button"
             className="btn-charge"
-            onClick={handleCharge}
+            onClick={charge}
             disabled={battery === 100}
           >
             <svg
@@ -189,11 +189,11 @@ function Battery() {
         </div>
 
         <div className="battery-footer">
-          <button type="button" className="btn-history" onClick={handleHistory}>
+          <button type="button" className="btn-history" onClick={showRecords}>
             충전 기록 확인
           </button>
 
-          <button type="button" className="btn-reset" onClick={handleReset}>
+          <button type="button" className="btn-reset" onClick={reset}>
             <svg
               className="bi bi-arrow-clockwise"
               width="16"
@@ -217,7 +217,7 @@ function Battery() {
           type="button"
           className="power"
           aria-pressed={power}
-          onClick={handlePower}
+          onClick={togglePower}
           disabled={battery === 0}
         >
           {power ? "전원 끄기" : "전원 켜기"}
